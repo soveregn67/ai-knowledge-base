@@ -17,6 +17,15 @@ def test_root_renders_status_page() -> None:
     assert "/api/v1/health" in response.text
 
 
+def test_root_escapes_configured_app_name() -> None:
+    settings = Settings(_env_file=None, app_name="<script>alert(1)</script>")
+    client = TestClient(create_app(settings))
+
+    response = client.get("/")
+
+    assert "<title>&lt;script&gt;alert(1)&lt;/script&gt;</title>" in response.text
+
+
 def test_health_check_reports_liveness() -> None:
     client = TestClient(create_app(Settings(_env_file=None)))
 
